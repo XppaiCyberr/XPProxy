@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">XPProxy</string>
+    <string name="notification_channel_name">XPProxy Server</string>
+    <string name="notification_channel_description">Shows active HTTP and SOCKS5 proxy status</string>
+</resources>
