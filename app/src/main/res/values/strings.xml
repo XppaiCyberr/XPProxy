@@ -2,4 +2,91 @@
     <string name="app_name">XPProxy</string>
     <string name="notification_channel_name">XPProxy Server</string>
     <string name="notification_channel_description">Shows active HTTP and SOCKS5 proxy status</string>
+
+    <!-- Header / status -->
+    <string name="about">About</string>
+    <string name="network_settings">Network Settings</string>
+    <string name="status_active">ACTIVE</string>
+    <string name="status_starting">STARTING</string>
+    <string name="status_idle">IDLE</string>
+
+    <!-- Permission banners -->
+    <string name="local_network_denied">Local network denied — clients will time out</string>
+    <string name="local_network_allow_prompt">Allow local network access (Android 17+)</string>
+    <string name="allow">Allow</string>
+    <string name="battery_optimization_active">Battery optimization active — exempt XPProxy</string>
+    <string name="exempt">Exempt</string>
+
+    <!-- Controls -->
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="hotspot">Hotspot</string>
+    <string name="metric_connections">CONN</string>
+    <string name="metric_session_up">SESSION ↑</string>
+    <string name="metric_session_down">SESSION ↓</string>
+
+    <!-- Data usage -->
+    <string name="data_usage">Data Usage</string>
+    <string name="reset_data_usage">Reset data usage</string>
+    <string name="reset_usage_title">Reset data usage?</string>
+    <string name="reset_usage_message">This clears all saved daily, weekly, and monthly traffic totals.</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="upload">↑ UP</string>
+    <string name="download">↓ DOWN</string>
+    <string name="usage_total_daily">DAILY</string>
+    <string name="usage_total_weekly">7 DAYS</string>
+    <string name="usage_total_monthly">30 DAYS</string>
+    <string name="usage_period_daily">Daily</string>
+    <string name="usage_period_weekly">Weekly</string>
+    <string name="usage_period_monthly">Monthly</string>
+    <string name="usage_today">Today</string>
+    <string name="usage_last_7_days">Last 7d</string>
+    <string name="usage_last_30_days">Last 30d</string>
+
+    <!-- Endpoints -->
+    <string name="endpoints">Endpoints</string>
+    <string name="refresh_ip_addresses">Refresh IP addresses</string>
+    <string name="no_interfaces">No hotspot, USB, or Wi-Fi IP detected.</string>
+    <string name="open_hotspot">Open Hotspot</string>
+    <string name="copy_endpoint">Copy %1$s</string>
+    <string name="copied_snackbar">Copied %1$s: %2$s</string>
+
+    <!-- Configuration -->
+    <string name="configuration">Configuration</string>
+    <string name="stop_proxy_to_edit">Stop proxy to edit</string>
+    <string name="authentication">Authentication</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="show_password">Show password</string>
+    <string name="socks_password_note">Chrome cannot send SOCKS5 passwords — use HTTP when auth is on.</string>
+    <string name="port">Port</string>
+
+    <!-- Logs -->
+    <string name="logs_title">Logs (%1$d/100)</string>
+    <string name="copy_logs">Copy logs</string>
+    <string name="clear_logs">Clear logs</string>
+    <string name="no_events">No events yet.</string>
+    <string name="logs_label">logs</string>
+
+    <!-- Interface labels -->
+    <string name="interface_hotspot">Hotspot</string>
+    <string name="interface_wifi">Wi-Fi</string>
+    <string name="interface_usb_tether">USB Tether</string>
+    <string name="interface_bluetooth">Bluetooth</string>
+
+    <!-- Notification -->
+    <string name="notification_title_running">XPProxy running</string>
+    <string name="notification_starting">Starting…</string>
+    <string name="notification_traffic">%1$d active · ↑ %2$s · ↓ %3$s</string>
+
+    <!-- Validation errors -->
+    <string name="error_enable_proxy">Enable HTTP or SOCKS5 before starting</string>
+    <string name="error_http_port_range">HTTP port must be between %1$d and %2$d</string>
+    <string name="error_socks_port_range">SOCKS5 port must be between %1$d and %2$d</string>
+    <string name="error_same_port">HTTP and SOCKS5 ports cannot be the same</string>
+    <string name="error_auth_incomplete">Enter both username and password when authentication is enabled</string>
+    <string name="error_local_network_not_granted">Local network permission not granted. Clients will time out until allowed.</string>
+    <string name="error_start_failed">Failed to start: %1$s</string>
 </resources>

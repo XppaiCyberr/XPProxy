@@ -1,6 +1,7 @@
 package com.xpport.proxytether.ui
 
 import android.content.ClipData
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,6 +72,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +83,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xpport.proxytether.R
 import com.xpport.proxytether.data.UsageSummary
 import com.xpport.proxytether.net.ReachableInterface
 import com.xpport.proxytether.proxy.ProxyServer
@@ -87,10 +91,13 @@ import com.xpport.proxytether.service.LogEntry
 import com.xpport.proxytether.service.Notifications
 import kotlinx.coroutines.launch
 
-private enum class UsagePeriod(val label: String, val subtitle: String) {
-    DAILY("Daily", "Today"),
-    WEEKLY("Weekly", "Last 7d"),
-    MONTHLY("Monthly", "Last 30d"),
+private enum class UsagePeriod(
+    @StringRes val labelRes: Int,
+    @StringRes val subtitleRes: Int,
+) {
+    DAILY(R.string.usage_period_daily, R.string.usage_today),
+    WEEKLY(R.string.usage_period_weekly, R.string.usage_last_7_days),
+    MONTHLY(R.string.usage_period_monthly, R.string.usage_last_30_days),
 }
 
 @Composable
@@ -116,6 +123,7 @@ fun MainScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboard = LocalClipboard.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
@@ -129,15 +137,15 @@ fun MainScreen(
         scope.launch {
             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
             snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar("Copied $label: $text")
+            snackbarHostState.showSnackbar(context.getString(R.string.copied_snackbar, label, text))
         }
     }
 
     if (showResetUsageDialog) {
         AlertDialog(
             onDismissRequest = { showResetUsageDialog = false },
-            title = { Text("Reset data usage?") },
-            text = { Text("This clears all saved daily, weekly, and monthly traffic totals.") },
+            title = { Text(stringResource(R.string.reset_usage_title)) },
+            text = { Text(stringResource(R.string.reset_usage_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -145,12 +153,12 @@ fun MainScreen(
                         onResetUsage()
                     }
                 ) {
-                    Text("Reset", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.reset), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetUsageDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -180,11 +188,11 @@ fun MainScreen(
                 CompactWarningBanner(
                     icon = Icons.Default.Warning,
                     text = if (state.localNetworkPermissionDenied) {
-                        "Local network denied — clients will time out"
+                        stringResource(R.string.local_network_denied)
                     } else {
-                        "Allow local network access (Android 17+)"
+                        stringResource(R.string.local_network_allow_prompt)
                     },
-                    actionLabel = "Allow",
+                    actionLabel = stringResource(R.string.allow),
                     onAction = onRequestLocalNetworkPermission,
                     isError = state.localNetworkPermissionDenied,
                 )
@@ -193,8 +201,8 @@ fun MainScreen(
             if (!state.isBatteryOptimizationIgnored) {
                 CompactWarningBanner(
                     icon = Icons.Default.BatteryAlert,
-                    text = "Battery optimization active — exempt XPProxy",
-                    actionLabel = "Exempt",
+                    text = stringResource(R.string.battery_optimization_active),
+                    actionLabel = stringResource(R.string.exempt),
                     onAction = onRequestBatteryExemption,
                     isError = false,
                 )
@@ -260,7 +268,7 @@ fun MainScreen(
                 onCopyAll = {
                     val all = state.serviceState.logs.joinToString("\n") { "${it.timestamp} ${it.message}" }
                     if (all.isNotEmpty()) {
-                        copyToClipboard("logs", all)
+                        copyToClipboard(context.getString(R.string.logs_label), all)
                     }
                 },
             )
@@ -319,7 +327,7 @@ private fun CompactHeader(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = "About",
+                            text = stringResource(R.string.about),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium,
@@ -328,7 +336,7 @@ private fun CompactHeader(
                     IconButton(onClick = onOpenNetworkSettings, modifier = Modifier.size(34.dp)) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Network Settings",
+                            contentDescription = stringResource(R.string.network_settings),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -358,9 +366,9 @@ private fun StatusPill(isRunning: Boolean, isStarting: Boolean) {
         else -> MaterialTheme.colorScheme.outline
     }
     val label = when {
-        isRunning -> "ACTIVE"
-        isStarting -> "STARTING"
-        else -> "IDLE"
+        isRunning -> stringResource(R.string.status_active)
+        isStarting -> stringResource(R.string.status_starting)
+        else -> stringResource(R.string.status_idle)
     }
 
     Row(
@@ -488,7 +496,7 @@ private fun ControlAndSessionCard(
                 ) {
                     Icon(Icons.Default.Stop, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Stop", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleMedium)
                 }
             } else {
                 Button(
@@ -502,7 +510,7 @@ private fun ControlAndSessionCard(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Start", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.start), style = MaterialTheme.typography.titleMedium)
                 }
             }
 
@@ -519,7 +527,7 @@ private fun ControlAndSessionCard(
                     modifier = Modifier.size(15.dp),
                 )
                 Spacer(Modifier.width(4.dp))
-                Text("Hotspot", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.hotspot), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -541,17 +549,17 @@ private fun ControlAndSessionCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             CompactMetric(
-                label = "CONN",
+                label = stringResource(R.string.metric_connections),
                 value = "${state.serviceState.activeConnections}/${ProxyServer.MAX_CONNECTIONS}",
                 modifier = Modifier.weight(1f),
             )
             CompactMetric(
-                label = "SESSION ↑",
+                label = stringResource(R.string.metric_session_up),
                 value = Notifications.formatBytes(state.serviceState.bytesUp),
                 modifier = Modifier.weight(1f),
             )
             CompactMetric(
-                label = "SESSION ↓",
+                label = stringResource(R.string.metric_session_down),
                 value = Notifications.formatBytes(state.serviceState.bytesDown),
                 modifier = Modifier.weight(1f),
             )
@@ -608,7 +616,7 @@ private fun DataUsageCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Data Usage", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.data_usage), style = MaterialTheme.typography.titleMedium)
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -634,7 +642,7 @@ private fun DataUsageCard(
                                 .padding(horizontal = 8.dp, vertical = 3.dp),
                         ) {
                             Text(
-                                text = period.label,
+                                text = stringResource(period.labelRes),
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = if (selected) {
@@ -654,7 +662,7 @@ private fun DataUsageCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.RestartAlt,
-                        contentDescription = "Reset data usage",
+                        contentDescription = stringResource(R.string.reset_data_usage),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -668,7 +676,7 @@ private fun DataUsageCard(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
-                    text = selectedPeriod.subtitle.uppercase(),
+                    text = stringResource(selectedPeriod.subtitleRes).uppercase(),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.5.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -685,7 +693,7 @@ private fun DataUsageCard(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "↑ UP",
+                        text = stringResource(R.string.upload),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.5.sp),
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -697,7 +705,7 @@ private fun DataUsageCard(
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "↓ DOWN",
+                        text = stringResource(R.string.download),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.5.sp),
                         color = MaterialTheme.colorScheme.secondary,
                     )
@@ -750,7 +758,7 @@ private fun DataUsageCard(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             PeriodMiniTotal(
-                label = "DAILY",
+                label = stringResource(R.string.usage_total_daily),
                 total = Notifications.formatBytes(usage.daily.totalBytes),
                 highlighted = selectedPeriod == UsagePeriod.DAILY,
                 modifier = Modifier
@@ -758,7 +766,7 @@ private fun DataUsageCard(
                     .clickable { onSelectPeriod(UsagePeriod.DAILY) },
             )
             PeriodMiniTotal(
-                label = "7 DAYS",
+                label = stringResource(R.string.usage_total_weekly),
                 total = Notifications.formatBytes(usage.weekly.totalBytes),
                 highlighted = selectedPeriod == UsagePeriod.WEEKLY,
                 modifier = Modifier
@@ -766,7 +774,7 @@ private fun DataUsageCard(
                     .clickable { onSelectPeriod(UsagePeriod.WEEKLY) },
             )
             PeriodMiniTotal(
-                label = "30 DAYS",
+                label = stringResource(R.string.usage_total_monthly),
                 total = Notifications.formatBytes(usage.monthly.totalBytes),
                 highlighted = selectedPeriod == UsagePeriod.MONTHLY,
                 modifier = Modifier
@@ -816,11 +824,11 @@ private fun ReachableAddressesCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Endpoints", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.endpoints), style = MaterialTheme.typography.titleMedium)
             IconButton(onClick = onRefresh, modifier = Modifier.size(26.dp)) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
-                    contentDescription = "Refresh IP addresses",
+                    contentDescription = stringResource(R.string.refresh_ip_addresses),
                     modifier = Modifier.size(16.dp),
                 )
             }
@@ -833,7 +841,7 @@ private fun ReachableAddressesCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "No hotspot, USB, or Wi-Fi IP detected.",
+                    text = stringResource(R.string.no_interfaces),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -843,7 +851,7 @@ private fun ReachableAddressesCard(
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                     modifier = Modifier.height(28.dp),
                 ) {
-                    Text("Open Hotspot", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.open_hotspot), style = MaterialTheme.typography.bodySmall)
                 }
             }
         } else {
@@ -853,8 +861,9 @@ private fun ReachableAddressesCard(
                 }
                 val formattedIp = if (iface.isIpv6) "[${iface.ipAddress}]" else iface.ipAddress
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val interfaceLabel = iface.labelRes?.let { stringResource(it) } ?: iface.interfaceName
                     Text(
-                        text = "${iface.displayLabel} · ${iface.interfaceName}",
+                        text = "$interfaceLabel · ${iface.interfaceName}",
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -917,7 +926,7 @@ private fun CompactAddressRow(protocol: String, endpoint: String, onCopy: () -> 
         }
         Icon(
             imageVector = Icons.Default.ContentCopy,
-            contentDescription = "Copy $endpoint",
+            contentDescription = stringResource(R.string.copy_endpoint, endpoint),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(14.dp),
         )
@@ -950,10 +959,10 @@ private fun ConfigCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Configuration", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.configuration), style = MaterialTheme.typography.titleMedium)
             if (!editable) {
                 Text(
-                    text = "Stop proxy to edit",
+                    text = stringResource(R.string.stop_proxy_to_edit),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1002,7 +1011,7 @@ private fun ConfigCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp),
                 )
-                Text("Authentication", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.authentication), style = MaterialTheme.typography.bodyMedium)
             }
             Switch(
                 checked = authEnabled,
@@ -1022,14 +1031,14 @@ private fun ConfigCard(
                 CompactInputField(
                     value = username,
                     onValueChange = onUsernameChange,
-                    placeholder = "Username",
+                    placeholder = stringResource(R.string.username),
                     enabled = editable,
                     modifier = Modifier.weight(1f),
                 )
                 CompactInputField(
                     value = password,
                     onValueChange = onPasswordChange,
-                    placeholder = "Password",
+                    placeholder = stringResource(R.string.password),
                     enabled = editable,
                     visualTransformation = if (passwordVisible) {
                         VisualTransformation.None
@@ -1043,7 +1052,11 @@ private fun ConfigCard(
                             } else {
                                 Icons.Default.Visibility
                             },
-                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            contentDescription = if (passwordVisible) {
+                                stringResource(R.string.hide_password)
+                            } else {
+                                stringResource(R.string.show_password)
+                            },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .size(16.dp)
@@ -1054,7 +1067,7 @@ private fun ConfigCard(
                 )
             }
             Text(
-                text = "Chrome cannot send SOCKS5 passwords — use HTTP when auth is on.",
+                text = stringResource(R.string.socks_password_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -1102,7 +1115,7 @@ private fun CompactPortTile(
         CompactInputField(
             value = portValue,
             onValueChange = onPortChange,
-            placeholder = "Port",
+            placeholder = stringResource(R.string.port),
             enabled = editable && checked,
             keyboardType = KeyboardType.Number,
             monospace = true,
@@ -1187,19 +1200,19 @@ private fun LogsCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Logs (${logs.size}/100)", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.logs_title, logs.size), style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 IconButton(onClick = onCopyAll, enabled = logs.isNotEmpty(), modifier = Modifier.size(26.dp)) {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
-                        contentDescription = "Copy logs",
+                        contentDescription = stringResource(R.string.copy_logs),
                         modifier = Modifier.size(14.dp),
                     )
                 }
                 IconButton(onClick = onClear, enabled = logs.isNotEmpty(), modifier = Modifier.size(26.dp)) {
                     Icon(
                         imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = "Clear logs",
+                        contentDescription = stringResource(R.string.clear_logs),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -1208,7 +1221,7 @@ private fun LogsCard(
 
         if (logs.isEmpty()) {
             Text(
-                text = "No events yet.",
+                text = stringResource(R.string.no_events),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

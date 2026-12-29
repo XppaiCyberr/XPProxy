@@ -6,6 +6,8 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import androidx.annotation.StringRes
+import com.xpport.proxytether.R
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -27,7 +29,7 @@ data class AddressKey(val bytes: ByteArray) {
 
 data class ReachableInterface(
     val interfaceName: String,
-    val displayLabel: String,
+    @StringRes val labelRes: Int?,
     val ipAddress: String,
     val isIpv6: Boolean,
 )
@@ -147,7 +149,7 @@ object Interfaces {
                             results.add(
                                 ReachableInterface(
                                     interfaceName = name,
-                                    displayLabel = labelForInterface(name),
+                                    labelRes = labelResForInterface(name),
                                     ipAddress = host,
                                     isIpv6 = false,
                                 )
@@ -160,7 +162,7 @@ object Interfaces {
                             results.add(
                                 ReachableInterface(
                                     interfaceName = name,
-                                    displayLabel = labelForInterface(name),
+                                    labelRes = labelResForInterface(name),
                                     ipAddress = cleanHost,
                                     isIpv6 = true,
                                 )
@@ -178,14 +180,15 @@ object Interfaces {
         )
     }
 
-    fun labelForInterface(name: String): String {
+    @StringRes
+    fun labelResForInterface(name: String): Int? {
         val lower = name.lowercase()
         return when {
-            lower.startsWith("ap") || lower.startsWith("swlan") -> "Hotspot"
-            lower.startsWith("wlan") -> "Wi-Fi"
-            lower.startsWith("rndis") || lower.startsWith("ncm") || lower.startsWith("usb") -> "USB Tether"
-            lower.startsWith("bt-pan") -> "Bluetooth"
-            else -> name
+            lower.startsWith("ap") || lower.startsWith("swlan") -> R.string.interface_hotspot
+            lower.startsWith("wlan") -> R.string.interface_wifi
+            lower.startsWith("rndis") || lower.startsWith("ncm") || lower.startsWith("usb") -> R.string.interface_usb_tether
+            lower.startsWith("bt-pan") -> R.string.interface_bluetooth
+            else -> null
         }
     }
 
