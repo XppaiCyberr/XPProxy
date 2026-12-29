@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.content.ContextCompat
+import com.xpport.proxytether.R
 import com.xpport.proxytether.data.SettingsStore
 import com.xpport.proxytether.data.UsageStore
 import com.xpport.proxytether.proxy.ProxyServer
@@ -103,7 +104,7 @@ class ProxyService : Service() {
 
     private fun startProxyInternal() {
         if (!hasLocalNetworkPermission(this)) {
-            val message = "Local network permission not granted. Clients will time out until allowed."
+            val message = getString(R.string.error_local_network_not_granted)
             appendLog(message)
             _state.update {
                 it.copy(
@@ -149,7 +150,7 @@ class ProxyService : Service() {
             }
 
             val settings = settingsStore.settingsFlow.first()
-            val validationError = settings.validationError()
+            val validationError = settings.validationError()?.message(this@ProxyService)
             if (validationError != null) {
                 appendLog("Start aborted: $validationError")
                 _state.update {
@@ -219,7 +220,7 @@ class ProxyService : Service() {
                         isRunning = false,
                         httpPort = null,
                         socksPort = null,
-                        lastError = "Failed to start: $msg",
+                        lastError = getString(R.string.error_start_failed, msg),
                     )
                 }
                 stopForeground(STOP_FOREGROUND_REMOVE)

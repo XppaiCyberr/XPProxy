@@ -60,13 +60,18 @@ object Notifications {
         val portsText = buildList {
             if (httpPort != null) add("HTTP :$httpPort")
             if (socksPort != null) add("SOCKS5 :$socksPort")
-        }.joinToString(" · ").ifEmpty { "Starting…" }
+        }.joinToString(" · ").ifEmpty { context.getString(R.string.notification_starting) }
 
-        val trafficText = "$activeConnections active · ↑ ${formatBytes(bytesUp)} · ↓ ${formatBytes(bytesDown)}"
+        val trafficText = context.getString(
+            R.string.notification_traffic,
+            activeConnections,
+            formatBytes(bytesUp),
+            formatBytes(bytesDown),
+        )
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_proxy_notification)
-            .setContentTitle("XPProxy running")
+            .setContentTitle(context.getString(R.string.notification_title_running))
             .setContentText(portsText)
             .setSubText(trafficText)
             .setStyle(
@@ -79,7 +84,7 @@ object Notifications {
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(openPendingIntent)
-            .addAction(0, "Stop", stopPendingIntent)
+            .addAction(0, context.getString(R.string.stop), stopPendingIntent)
             .build()
     }
 

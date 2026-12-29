@@ -98,7 +98,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             hasLocalNetworkPermission = hasLocalNet,
             localNetworkPermissionDenied = localNetDenied && !hasLocalNet,
             isBatteryOptimizationIgnored = batteryExempt,
-            validationError = localErr ?: effectiveSettings.validationError(),
+            validationError = localErr ?: effectiveSettings.validationError()?.message(appContext),
         )
     }.stateIn(
         scope = viewModelScope,

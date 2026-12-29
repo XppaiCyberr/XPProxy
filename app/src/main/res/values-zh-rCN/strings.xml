@@ -1,0 +1,91 @@
+<resources>
+    <string name="notification_channel_name">XPProxy 服务</string>
+    <string name="notification_channel_description">显示 HTTP 和 SOCKS5 代理的运行状态</string>
+
+    <!-- Header / status -->
+    <string name="about">关于</string>
+    <string name="network_settings">网络设置</string>
+    <string name="status_active">运行中</string>
+    <string name="status_starting">启动中</string>
+    <string name="status_idle">未运行</string>
+
+    <!-- Permission banners -->
+    <string name="local_network_denied">本地网络权限被拒绝——客户端连接将超时</string>
+    <string name="local_network_allow_prompt">允许访问本地网络（Android 17+）</string>
+    <string name="allow">允许</string>
+    <string name="battery_optimization_active">电池优化已开启——请将 XPProxy 设为不受限制</string>
+    <string name="exempt">忽略优化</string>
+
+    <!-- Controls -->
+    <string name="start">启动</string>
+    <string name="stop">停止</string>
+    <string name="hotspot">热点</string>
+    <string name="metric_connections">连接</string>
+    <string name="metric_session_up">本次 ↑</string>
+    <string name="metric_session_down">本次 ↓</string>
+
+    <!-- Data usage -->
+    <string name="data_usage">流量统计</string>
+    <string name="reset_data_usage">重置流量统计</string>
+    <string name="reset_usage_title">重置流量统计？</string>
+    <string name="reset_usage_message">此操作将清除已保存的每日、每周和每月流量统计。</string>
+    <string name="reset">重置</string>
+    <string name="cancel">取消</string>
+    <string name="upload">↑ 上传</string>
+    <string name="download">↓ 下载</string>
+    <string name="usage_total_daily">每日</string>
+    <string name="usage_total_weekly">7 天</string>
+    <string name="usage_total_monthly">30 天</string>
+    <string name="usage_period_daily">每日</string>
+    <string name="usage_period_weekly">每周</string>
+    <string name="usage_period_monthly">每月</string>
+    <string name="usage_today">今天</string>
+    <string name="usage_last_7_days">近 7 天</string>
+    <string name="usage_last_30_days">近 30 天</string>
+
+    <!-- Endpoints -->
+    <string name="endpoints">访问地址</string>
+    <string name="refresh_ip_addresses">刷新 IP 地址</string>
+    <string name="no_interfaces">未检测到热点、USB 或 Wi-Fi 的 IP 地址。</string>
+    <string name="open_hotspot">打开热点</string>
+    <string name="copy_endpoint">复制 %1$s</string>
+    <string name="copied_snackbar">已复制 %1$s：%2$s</string>
+
+    <!-- Configuration -->
+    <string name="configuration">配置</string>
+    <string name="stop_proxy_to_edit">请先停止代理再编辑</string>
+    <string name="authentication">身份验证</string>
+    <string name="username">用户名</string>
+    <string name="password">密码</string>
+    <string name="hide_password">隐藏密码</string>
+    <string name="show_password">显示密码</string>
+    <string name="socks_password_note">Chrome 无法发送 SOCKS5 密码——开启身份验证时请使用 HTTP。</string>
+    <string name="port">端口</string>
+
+    <!-- Logs -->
+    <string name="logs_title">日志 (%1$d/100)</string>
+    <string name="copy_logs">复制日志</string>
+    <string name="clear_logs">清空日志</string>
+    <string name="no_events">暂无日志。</string>
+    <string name="logs_label">日志</string>
+
+    <!-- Interface labels -->
+    <string name="interface_hotspot">热点</string>
+    <string name="interface_wifi">Wi-Fi</string>
+    <string name="interface_usb_tether">USB 共享网络</string>
+    <string name="interface_bluetooth">蓝牙</string>
+
+    <!-- Notification -->
+    <string name="notification_title_running">XPProxy 运行中</string>
+    <string name="notification_starting">启动中…</string>
+    <string name="notification_traffic">%1$d 个活动连接 · ↑ %2$s · ↓ %3$s</string>
+
+    <!-- Validation errors -->
+    <string name="error_enable_proxy">请先启用 HTTP 或 SOCKS5 再启动</string>
+    <string name="error_http_port_range">HTTP 端口必须在 %1$d 到 %2$d 之间</string>
+    <string name="error_socks_port_range">SOCKS5 端口必须在 %1$d 到 %2$d 之间</string>
+    <string name="error_same_port">HTTP 和 SOCKS5 端口不能相同</string>
+    <string name="error_auth_incomplete">启用身份验证时，请同时填写用户名和密码</string>
+    <string name="error_local_network_not_granted">未授予本地网络权限。在允许之前，客户端连接将超时。</string>
+    <string name="error_start_failed">启动失败：%1$s</string>
+</resources>

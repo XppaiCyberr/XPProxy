@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.xpport.proxytether.R
 import com.xpport.proxytether.proxy.ProxyCredentials
 import com.xpport.proxytether.proxy.ProxyServerConfig
 import kotlinx.coroutines.flow.Flow
@@ -38,21 +39,21 @@ data class ProxySettings(
         ),
     )
 
-    fun validationError(): String? {
+    fun validationError(): ProxySettingsError? {
         if (!httpEnabled && !socksEnabled) {
-            return "Enable HTTP or SOCKS5 before starting"
+            return ProxySettingsError.NO_PROTOCOL
         }
         if (httpEnabled && !isValidPort(httpPort)) {
-            return "HTTP port must be between $MIN_PORT and $MAX_PORT"
+            return ProxySettingsError.HTTP_PORT_OUT_OF_RANGE
         }
         if (socksEnabled && !isValidPort(socksPort)) {
-            return "SOCKS5 port must be between $MIN_PORT and $MAX_PORT"
+            return ProxySettingsError.SOCKS_PORT_OUT_OF_RANGE
         }
         if (httpEnabled && socksEnabled && httpPort == socksPort) {
-            return "HTTP and SOCKS5 ports cannot be the same"
+            return ProxySettingsError.SAME_PORT
         }
         if (authEnabled && (username.isEmpty() || password.isEmpty())) {
-            return "Enter both username and password when authentication is enabled"
+            return ProxySettingsError.AUTH_INCOMPLETE
         }
         return null
     }
@@ -69,6 +70,30 @@ data class ProxySettings(
         const val DEFAULT_SOCKS_PORT = 1080
 
         fun isValidPort(port: Int): Boolean = port in MIN_PORT..MAX_PORT
+    }
+}
+
+enum class ProxySettingsError {
+    NO_PROTOCOL,
+    HTTP_PORT_OUT_OF_RANGE,
+    SOCKS_PORT_OUT_OF_RANGE,
+    SAME_PORT,
+    AUTH_INCOMPLETE;
+
+    fun message(context: Context): String = when (this) {
+        NO_PROTOCOL -> context.getString(R.string.error_enable_proxy)
+        HTTP_PORT_OUT_OF_RANGE -> context.getString(
+            R.string.error_http_port_range,
+            ProxySettings.MIN_PORT,
+            ProxySettings.MAX_PORT,
+        )
+        SOCKS_PORT_OUT_OF_RANGE -> context.getString(
+            R.string.error_socks_port_range,
+            ProxySettings.MIN_PORT,
+            ProxySettings.MAX_PORT,
+        )
+        SAME_PORT -> context.getString(R.string.error_same_port)
+        AUTH_INCOMPLETE -> context.getString(R.string.error_auth_incomplete)
     }
 }
 
